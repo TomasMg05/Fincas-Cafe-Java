@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Fincas de Café</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 Sistema de Gestión de Fincas de Café</h1>
+            <p>Conectando productores y consumidores de café colombiano</p>
+        </header>
+
+        <!-- Barra de usuario -->
+        <div id="userBar" style="display: none;" class="user-bar">
+            <div>
+                <span id="userGreeting"></span>
+                <span id="userType" class="badge"></span>
+            </div>
+            <div>
+                <button class="btn btn-secondary" onclick="cerrarSesion()">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <nav>
+            <button class="nav-btn active" data-section="fincas">🏠 Fincas</button>
+            <button class="nav-btn" data-section="reportes">📊 Reportes</button>
+            <button class="nav-btn" data-section="admin">⚙️ Administración</button>
+        </nav>
+
+        <div class="main-content">
+            <div id="alertContainer"></div>
+
+            <!-- SECCIÓN FINCAS -->
+            <div id="fincas" class="section active">
+                <div class="filters-section">
+                    <h2>🔍 Búsqueda y Filtros</h2>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label for="municipioFilter">Filtrar por Municipio</label>
+                            <select id="municipioFilter">
+                                <option value="">Todos los municipios</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="variedadFilter">Filtrar por Variedad</label>
+                            <input type="text" id="variedadFilter" placeholder="Ej: Arábica, Robusta...">
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" id="btnBuscar">Buscar</button>
+                            <button class="btn btn-secondary" id="btnLimpiar">Limpiar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-section">
+                    <h3 id="resultsTitle">Todas las Fincas</h3>
+                    <div id="fincasContainer" class="cards-grid"></div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN REPORTES -->
+            <div id="reportes" class="section">
+                <h2>📊 Reportes y Estadísticas</h2>
+                <div id="estadisticasContainer" class="stats-grid"></div>
+
+                <div class="filters-section">
+                    <h3>🏆 Productos Más Vendidos</h3>
+                    <div id="productosMasVendidosContainer"></div>
+                </div>
+
+                <div class="filters-section">
+                    <h3>📍 Ventas por Municipio</h3>
+                    <div id="ventasPorMunicipioContainer"></div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN ADMINISTRACIÓN -->
+            <div id="admin" class="section">
+                <h2>⚙️ Administración</h2>
+                
+                <div class="filters-section">
+                    <h3>Agregar Nuevo Municipio</h3>
+                    <button class="btn btn-success" onclick="abrirModal('agregarMunicipioModal')">➕ Agregar Municipio</button>
+                </div>
+
+                <div class="filters-section">
+                    <h3>Agregar Nueva Finca</h3>
+                    <button class="btn btn-success" onclick="abrirModal('agregarFincaModal')">➕ Agregar Finca</button>
+                </div>
+
+                <div class="filters-section">
+                    <h3>Agregar Nuevo Producto</h3>
+                    <button class="btn btn-success" onclick="abrirModal('agregarProductoModal')">➕ Agregar Producto</button>
+                </div>
+
+                <div class="filters-section">
+                    <h3>Historial de Compras</h3>
+                    <button class="btn btn-info" id="btnHistorial">Ver Historial</button>
+                    <div id="historialComprasContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ver Productos -->
+    <div id="productosModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="cerrarModal('productosModal')">&times;</span>
+                <h3 id="modalFincaNombre"></h3>
+            </div>
+            <div id="productosContainer"></div>
+        </div>
+    </div>
+
+    <!-- Modal Compra -->
+    <div id="compraModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="cerrarModal('compraModal')">&times;</span>
+                <h3>🛒 Realizar Compra</h3>
+            </div>
+            <form id="compraForm">
+                <input type="hidden" id="productoIdCompra">
+                <input type="hidden" id="precioUnitarioCompra">
+
+                <div class="form-group">
+                    <label>Producto</label>
+                    <input type="text" id="productoNombreCompra" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Precio Unitario</label>
+                    <input type="text" id="precioMostrarCompra" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="cantidadCompra">Cantidad (kg)</label>
+                    <input type="number" id="cantidadCompra" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="clienteNombre">Tu Nombre</label>
+                    <input type="text" id="clienteNombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="clienteContacto">Contacto (Email/Teléfono)</label>
+                    <input type="text" id="clienteContacto" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Total: <strong id="totalCompra">$0</strong></label>
+                </div>
+
+                <button type="submit" class="btn btn-success">✅ Confirmar Compra</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Agregar Municipio -->
+    <div id="agregarMunicipioModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="cerrarModal('agregarMunicipioModal')">&times;</span>
+                <h3>Agregar Nuevo Municipio</h3>
+            </div>
+            <form id="formAgregarMunicipio">
+                <div class="form-group">
+                    <label for="nuevoMunicipioNombre">Nombre del Municipio</label>
+                    <input type="text" id="nuevoMunicipioNombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="nuevoMunicipioDepartamento">Departamento</label>
+                    <input type="text" id="nuevoMunicipioDepartamento" required>
+                </div>
+                <div class="form-group">
+                    <label for="nuevoMunicipioDescripcion">Descripción</label>
+                    <textarea id="nuevoMunicipioDescripcion" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Agregar Finca -->
+    <div id="agregarFincaModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="cerrarModal('agregarFincaModal')">&times;</span>
+                <h3>Agregar Nueva Finca</h3>
+            </div>
+            <form id="formAgregarFinca">
+                <div class="form-group">
+                    <label for="nuevaFincaMunicipio">Municipio</label>
+                    <select id="nuevaFincaMunicipio" required>
+                        <option value="">Seleccione un municipio</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="nuevaFincaNombre">Nombre de la Finca</label>
+                    <input type="text" id="nuevaFincaNombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="nuevaFincaUbicacion">Ubicación</label>
+                    <input type="text" id="nuevaFincaUbicacion">
+                </div>
+                <div class="form-group">
+                    <label for="nuevaFincaContacto">Contacto</label>
+                    <input type="text" id="nuevaFincaContacto">
+                </div>
+                <div class="form-group">
+                    <label for="nuevaFincaCapacidad">Capacidad Productiva</label>
+                    <input type="text" id="nuevaFincaCapacidad" placeholder="Ej: 500 kg/mes">
+                </div>
+                <button type="submit" class="btn btn-success">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Agregar Producto -->
+    <div id="agregarProductoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="cerrarModal('agregarProductoModal')">&times;</span>
+                <h3>Agregar Nuevo Producto</h3>
+            </div>
+            <form id="formAgregarProducto">
+                <div class="form-group">
+                    <label for="nuevoProductoFinca">Finca</label>
+                    <select id="nuevoProductoFinca" required>
+                        <option value="">Seleccione una finca</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="nuevoProductoNombre">Nombre del Producto</label>
+                    <input type="text" id="nuevoProductoNombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="nuevoProductoVariedad">Variedad</label>
+                    <input type="text" id="nuevoProductoVariedad" required>
+                </div>
+                <div class="form-group">
+                    <label for="nuevoProductoPrecio">Precio por kg</label>
+                    <input type="number" id="nuevoProductoPrecio" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="nuevoProductoDisponibilidad">Disponibilidad (kg)</label>
+                    <input type="number" id="nuevoProductoDisponibilidad" required>
+                </div>
+                <div class="form-group">
+                    <label for="nuevoProductoDescripcion">Descripción</label>
+                    <textarea id="nuevoProductoDescripcion" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

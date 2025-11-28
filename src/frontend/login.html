@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Fincas de Café</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .auth-header h1 {
+            color: #2c3e50;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+        }
+        .auth-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        .tipo-usuario-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tipo-usuario-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+        }
+        .tipo-usuario-btn.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+            color: #667eea;
+        }
+        /* Alertas */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            animation: slideDown 0.3s;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #9ae6b4;
+        }
+        .alert-danger {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #fc8181;
+        }
+        .alert-warning {
+            background: #feebc8;
+            color: #7c2d12;
+            border: 2px solid #f6ad55;
+        }
+        .alert-info {
+            background: #bee3f8;
+            color: #2c5282;
+            border: 2px solid #63b3ed;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>🌱 Fincas de Café</h1>
+                <p>Bienvenido al sistema de gestión</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="cambiarTab('login')">Iniciar Sesión</button>
+                <button class="auth-tab" onclick="cambiarTab('registro')">Registrarse</button>
+            </div>
+
+            <!-- FORMULARIO DE LOGIN -->
+            <form id="loginForm" class="auth-form active">
+                <div id="loginAlertContainer"></div>
+                
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="tuemail@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Iniciar Sesión</button>
+            </form>
+
+            <!-- FORMULARIO DE REGISTRO -->
+            <form id="registroForm" class="auth-form">
+                <div id="registroAlertContainer"></div>
+
+                <div class="tipo-usuario-selector">
+                    <button type="button" class="tipo-usuario-btn active" data-tipo="NORMAL">
+                        <strong>Usuario Normal</strong>
+                        <small style="display: block; color: #6c757d;">Comprar productos</small>
+                    </button>
+                    <button type="button" class="tipo-usuario-btn" data-tipo="CAMPESINO">
+                        <strong>Campesino</strong>
+                        <small style="display: block; color: #6c757d;">Vender productos</small>
+                    </button>
+                </div>
+                <input type="hidden" id="tipoUsuario" value="NORMAL">
+
+                <div class="form-group">
+                    <label for="registroNombre">Nombre Completo</label>
+                    <input type="text" id="registroNombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="registroEmail">Email</label>
+                    <input type="email" id="registroEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="registroPassword">Contraseña</label>
+                    <input type="password" id="registroPassword" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="registroTelefono">Teléfono</label>
+                    <input type="tel" id="registroTelefono">
+                </div>
+
+                <div class="form-group">
+                    <label for="registroDireccion">Dirección</label>
+                    <input type="text" id="registroDireccion">
+                </div>
+
+                <button type="submit" class="btn btn-success" style="width: 100%;">Crear Cuenta</button>
+            </form>
+
+            <a href="index.html" style="display: block; text-align: center; margin-top: 20px; color: #667eea;">Continuar sin iniciar sesión</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api } from './assets/js/api.js';
+
+        // ========================================
+        // FUNCIÓN PARA MOSTRAR ALERTAS
+        // ========================================
+        function mostrarAlerta(containerId, mensaje, tipo) {
+            const container = document.getElementById(containerId);
+            if (!container) {
+                console.error('Container no encontrado:', containerId);
+                return;
+            }
+            
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${tipo}`;
+            alert.textContent = mensaje;
+            
+            container.innerHTML = '';
+            container.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // ========================================
+        // CAMBIAR TABS
+        // ========================================
+        window.cambiarTab = (tab) => {
+            // Remover active de tabs
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            // Agregar active
+            event.target.classList.add('active');
+            document.getElementById(`${tab}Form`).classList.add('active');
+        };
+
+        // ========================================
+        // SELECTOR TIPO USUARIO
+        // ========================================
+        document.querySelectorAll('.tipo-usuario-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                console.log('Botón clickeado:', btn.getAttribute('data-tipo'));
+                
+                // Remover active de todos
+                document.querySelectorAll('.tipo-usuario-btn').forEach(b => b.classList.remove('active'));
+                
+                // Agregar active al clickeado
+                btn.classList.add('active');
+                
+                // Actualizar input hidden
+                const tipo = btn.getAttribute('data-tipo');
+                document.getElementById('tipoUsuario').value = tipo;
+                
+                console.log('Tipo usuario seleccionado:', tipo);
+            });
+        });
+
+        // ========================================
+        // LOGIN
+        // ========================================
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            console.log('=== Intentando login ===');
+            console.log('Email:', email);
+
+            try {
+                const result = await api.auth.login(email, password);
+                console.log('Login exitoso:', result);
+                
+                mostrarAlerta('loginAlertContainer', '¡Bienvenido! Redirigiendo...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error en login:', error);
+                mostrarAlerta('loginAlertContainer', error.message || 'Error al iniciar sesión', 'danger');
+            }
+        });
+
+        // ========================================
+        // REGISTRO
+        // ========================================
+        document.getElementById('registroForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const tipoSeleccionado = document.getElementById('tipoUsuario').value;
+            console.log('=== REGISTRO - Tipo Usuario:', tipoSeleccionado);
+            
+            const data = {
+                nombreCompleto: document.getElementById('registroNombre').value,
+                email: document.getElementById('registroEmail').value,
+                password: document.getElementById('registroPassword').value,
+                telefono: document.getElementById('registroTelefono').value || '',
+                direccion: document.getElementById('registroDireccion').value || '',
+                tipoUsuario: tipoSeleccionado
+            };
+
+            console.log('Datos enviados:', data);
+
+            try {
+                const result = await api.auth.registro(data);
+                console.log('Registro exitoso:', result);
+                
+                mostrarAlerta('registroAlertContainer', '¡Cuenta creada! Redirigiendo...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error en registro:', error);
+                mostrarAlerta('registroAlertContainer', error.message || 'Error al crear cuenta', 'danger');
+            }
+        });
+    </script>
+</body>
+</html>

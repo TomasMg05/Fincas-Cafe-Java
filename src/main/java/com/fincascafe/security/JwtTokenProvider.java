@@ -1,7 +1,8 @@
 package com.fincascafe.security;
 
-import com.fincascafe.model.Usuario;
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -21,34 +22,46 @@ public class JwtTokenProvider {
     private long jwtExpiration;
 
     private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+        byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
+        return Keys.hmacShaKeyFor(keyBytes);
     }
 
+    // Generar token desde Authentication
     public String generarToken(Authentication authentication) {
-        Usuario usuario = (Usuario) authentication.getPrincipal();
-        Date ahora = new Date();
-        Date fechaExpiracion = new Date(ahora.getTime() + jwtExpiration);
+        String email = authentication.getName();
+        return generateToken(email);
+    }
+
+    // Generar token desde email directo
+    public String generateToken(String email) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + jwtExpiration);
 
         return Jwts.builder()
-                .subject(usuario.getId().toString())
-                .claim("email", usuario.getEmail())
-                .claim("tipoUsuario", usuario.getTipoUsuario().name())
-                .issuedAt(ahora)
-                .expiration(fechaExpiracion)
-                .signWith(getSigningKey(), Jwts.SIG.HS512)
+                .subject(email)
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(getSigningKey())
                 .compact();
     }
 
-    public Long obtenerIdUsuarioDeToken(String token) {
+    // Obtener email del token
+    public String getEmailFromToken(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
 
-        return Long.parseLong(claims.getSubject());
+        return claims.getSubject();
     }
 
+    // Obtener ID de usuario del token (en este caso, es el email)
+    public String obtenerIdUsuarioDeToken(String token) {
+        return getEmailFromToken(token);
+    }
+
+    // Validar token
     public boolean validarToken(String token) {
         try {
             Jwts.parser()
@@ -56,9 +69,14 @@ public class JwtTokenProvider {
                     .build()
                     .parseSignedClaims(token);
             return true;
-        } catch (JwtException | IllegalArgumentException ex) {
-            System.err.println("Error al validar token JWT: " + ex.getMessage());
+        } catch (Exception e) {
+            System.err.println("Token inválido: " + e.getMessage());
+            return false;
         }
-        return false;
+    }
+
+    // Alias para validateToken
+    public boolean validateToken(String token) {
+        return validarToken(token);
     }
 }

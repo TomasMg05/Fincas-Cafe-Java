@@ -32,35 +32,47 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
+            
             helper.setFrom(emailFrom);
             helper.setTo(destinatario);
-            helper.setSubject("Bienvenido a Fincas de Café");
-
+            helper.setSubject("¡Bienvenido a Fincas de Café!");
+            
             String contenidoHtml = String.format("""
                 <html>
-                <body style="font-family: Arial, sans-serif;">
-                    <h2 style="color: #2c5f2d;">¡Bienvenido %s!</h2>
-                    <p>Gracias por registrarte en nuestro sistema de gestión de fincas de café.</p>
-                    <p>Ahora puedes:</p>
-                    <ul>
-                        <li>Explorar fincas y productos de café</li>
-                        <li>Realizar compras directamente a los productores</li>
-                        <li>Conectar con campesinos de diferentes regiones</li>
-                    </ul>
-                    <p>¡Esperamos que disfrutes de nuestra plataforma!</p>
-                    <br>
-                    <p>Saludos,<br><strong>Equipo Fincas de Café</strong></p>
+                <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+                    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+                        <h2 style="color: #4a7c59;">¡Hola %s!</h2>
+                        <p>Gracias por registrarte en nuestro <strong>Sistema de Gestión de Fincas de Café</strong>.</p>
+                        
+                        <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin: 20px 0;">
+                            <h3 style="color: #4a7c59; margin-top: 0;">Ahora puedes:</h3>
+                            <ul>
+                                <li>Explorar fincas cafeteras de tu región</li>
+                                <li>Ver productos disponibles</li>
+                                <li>Realizar compras directamente a productores</li>
+                                <li>Gestionar tus transacciones</li>
+                            </ul>
+                        </div>
+                        
+                        <p>¡Esperamos que disfrutes de nuestra plataforma!</p>
+                        
+                        <p style="margin-top: 30px;">
+                            Saludos cordiales,<br>
+                            <strong>Equipo Fincas de Café</strong>
+                        </p>
+                    </div>
                 </body>
                 </html>
                 """, nombreUsuario);
-
+            
             helper.setText(contenidoHtml, true);
             mailSender.send(message);
             
-            System.out.println("Email de bienvenida enviado a: " + destinatario);
-        } catch (MessagingException e) {
+            System.out.println("✓ Email de bienvenida enviado a: " + destinatario);
+            
+        } catch (Exception e) {
             System.err.println("Error al enviar email de bienvenida: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -69,38 +81,61 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
+            
             helper.setFrom(emailFrom);
             helper.setTo(emailDto.getDestinatario());
             helper.setSubject("Confirmación de Compra - Fincas de Café");
-
+            
             String contenidoHtml = String.format("""
                 <html>
-                <body style="font-family: Arial, sans-serif;">
-                    <h2 style="color: #2c5f2d;">¡Compra Confirmada!</h2>
-                    <p>Hola <strong>%s</strong>,</p>
-                    <p>Tu compra ha sido registrada exitosamente. A continuación los detalles:</p>
-                    
-                    <h3>Detalles de la Compra:</h3>
-                    <ul>
-                        <li><strong>Producto:</strong> %s</li>
-                        <li><strong>Finca:</strong> %s</li>
-                        <li><strong>Cantidad:</strong> %s kg</li>
-                        <li><strong>Precio unitario:</strong> %s/kg</li>
-                        <li><strong>Total:</strong> %s</li>
-                    </ul>
-
-                    <h3>Contacto del Productor:</h3>
-                    <p>El campesino se pondrá en contacto contigo para coordinar la entrega:</p>
-                    <p><strong>Contacto:</strong> %s</p>
-
-                    <p>Si tienes alguna pregunta, no dudes en comunicarte directamente.</p>
-                    <br>
-                    <p>¡Gracias por apoyar a los productores locales!</p>
-                    <p>Saludos,<br><strong>Equipo Fincas de Café</strong></p>
+                <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+                    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+                        <h2 style="color: #4a7c59;">¡Hola %s!</h2>
+                        <p>Tu compra ha sido registrada exitosamente. A continuación los detalles:</p>
+                        
+                        <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin: 20px 0;">
+                            <h3 style="color: #4a7c59; margin-top: 0;">Detalles de la Compra</h3>
+                            <table style="width: 100%%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="padding: 8px 0;"><strong>Producto:</strong></td>
+                                    <td style="padding: 8px 0;">%s</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0;"><strong>Finca:</strong></td>
+                                    <td style="padding: 8px 0;">%s</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0;"><strong>Cantidad:</strong></td>
+                                    <td style="padding: 8px 0;">%s kg</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0;"><strong>Precio unitario:</strong></td>
+                                    <td style="padding: 8px 0;">%s</td>
+                                </tr>
+                                <tr style="border-top: 2px solid #4a7c59;">
+                                    <td style="padding: 8px 0;"><strong>TOTAL:</strong></td>
+                                    <td style="padding: 8px 0;"><strong>%s</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div style="background-color: #e8f5e9; padding: 15px; border-radius: 5px; margin: 20px 0;">
+                            <h3 style="color: #4a7c59; margin-top: 0;">Contacto del Productor</h3>
+                            <p style="margin: 5px 0;">El campesino se pondrá en contacto contigo para coordinar la entrega:</p>
+                            <p style="margin: 5px 0;"><strong>Contacto:</strong> %s</p>
+                        </div>
+                        
+                        <p>Si tienes alguna pregunta, no dudes en comunicarte directamente.</p>
+                        <p><strong>¡Gracias por apoyar a los productores locales!</strong></p>
+                        
+                        <p style="margin-top: 30px;">
+                            Saludos cordiales,<br>
+                            <strong>Equipo Fincas de Café</strong>
+                        </p>
+                    </div>
                 </body>
                 </html>
-                """, 
+                """,
                 emailDto.getClienteNombre(),
                 emailDto.getProductoNombre(),
                 emailDto.getFincaNombre(),
@@ -109,52 +144,73 @@ public class EmailService {
                 formatearMoneda(emailDto.getTotal()),
                 emailDto.getContactoCampesino()
             );
-
+            
             helper.setText(contenidoHtml, true);
             mailSender.send(message);
             
-            System.out.println("Email de confirmación enviado a: " + emailDto.getDestinatario());
-        } catch (MessagingException e) {
+            System.out.println("✓ Email de confirmación enviado a: " + emailDto.getDestinatario());
+            
+        } catch (Exception e) {
             System.err.println("Error al enviar email de confirmación: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     @Async
-    public void enviarEmailNotificacionVenta(EmailDto emailDto) {
+    public void enviarNotificacionVenta(EmailDto emailDto) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
+            
             helper.setFrom(emailFrom);
             helper.setTo(emailDto.getDestinatario());
-            helper.setSubject("Nueva Venta Realizada - Fincas de Café");
-
+            helper.setSubject("¡Nueva Venta Realizada! - Fincas de Café");
+            
             String contenidoHtml = String.format("""
                 <html>
-                <body style="font-family: Arial, sans-serif;">
-                    <h2 style="color: #2c5f2d;">¡Nueva Venta Registrada!</h2>
-                    <p>Se ha realizado una compra de tu producto:</p>
-                    
-                    <h3>Detalles de la Venta:</h3>
-                    <ul>
-                        <li><strong>Producto:</strong> %s</li>
-                        <li><strong>Finca:</strong> %s</li>
-                        <li><strong>Cantidad:</strong> %s kg</li>
-                        <li><strong>Total de la venta:</strong> %s</li>
-                    </ul>
-
-                    <h3>Datos del Comprador:</h3>
-                    <ul>
-                        <li><strong>Nombre:</strong> %s</li>
-                        <li><strong>Contacto:</strong> %s</li>
-                    </ul>
-
-                    <p><strong>Por favor contacta al comprador para coordinar la entrega del producto.</strong></p>
-                    <br>
-                    <p>Saludos,<br><strong>Equipo Fincas de Café</strong></p>
+                <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+                    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+                        <h2 style="color: #4a7c59;">¡Felicitaciones! Has realizado una venta</h2>
+                        <p>Se ha realizado una compra de tu producto. A continuación los detalles:</p>
+                        
+                        <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin: 20px 0;">
+                            <h3 style="color: #4a7c59; margin-top: 0;">Detalles de la Venta</h3>
+                            <table style="width: 100%%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="padding: 8px 0;"><strong>Producto:</strong></td>
+                                    <td style="padding: 8px 0;">%s</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0;"><strong>Finca:</strong></td>
+                                    <td style="padding: 8px 0;">%s</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0;"><strong>Cantidad:</strong></td>
+                                    <td style="padding: 8px 0;">%s kg</td>
+                                </tr>
+                                <tr style="border-top: 2px solid #4a7c59;">
+                                    <td style="padding: 8px 0;"><strong>TOTAL:</strong></td>
+                                    <td style="padding: 8px 0;"><strong>%s</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div style="background-color: #fff3cd; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #ffc107;">
+                            <h3 style="color: #856404; margin-top: 0;">Datos del Comprador</h3>
+                            <p style="margin: 5px 0;"><strong>Nombre:</strong> %s</p>
+                            <p style="margin: 5px 0;"><strong>Contacto:</strong> %s</p>
+                        </div>
+                        
+                        <p><strong>Por favor contacta al comprador para coordinar la entrega del producto.</strong></p>
+                        
+                        <p style="margin-top: 30px;">
+                            Saludos cordiales,<br>
+                            <strong>Equipo Fincas de Café</strong>
+                        </p>
+                    </div>
                 </body>
                 </html>
-                """, 
+                """,
                 emailDto.getProductoNombre(),
                 emailDto.getFincaNombre(),
                 emailDto.getCantidad(),
@@ -162,13 +218,15 @@ public class EmailService {
                 emailDto.getClienteNombre(),
                 emailDto.getClienteContacto()
             );
-
+            
             helper.setText(contenidoHtml, true);
             mailSender.send(message);
             
-            System.out.println("Email de notificación enviado al campesino: " + emailDto.getDestinatario());
-        } catch (MessagingException e) {
-            System.err.println("Error al enviar email al campesino: " + e.getMessage());
+            System.out.println("✓ Email de notificación de venta enviado a: " + emailDto.getDestinatario());
+            
+        } catch (Exception e) {
+            System.err.println("Error al enviar email de notificación: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

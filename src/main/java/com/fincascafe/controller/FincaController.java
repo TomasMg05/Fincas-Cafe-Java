@@ -1,16 +1,18 @@
 package com.fincascafe.controller;
 
 import com.fincascafe.model.Finca;
+import com.fincascafe.model.Usuario;
+import com.fincascafe.repository.UsuarioRepository;
 import com.fincascafe.service.FincaService;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/fincas")
@@ -20,47 +22,75 @@ public class FincaController {
     @Autowired
     private FincaService fincaService;
 
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
     @GetMapping
     public ResponseEntity<List<Finca>> obtenerTodas() {
-        return ResponseEntity.ok(fincaService.obtenerTodasLasFincas());
+        return ResponseEntity.ok(fincaService.obtenerTodas());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Finca> obtenerPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(fincaService.obtenerFincaPorId(id));
+        return ResponseEntity.ok(fincaService.obtenerPorId(id));
     }
 
     @GetMapping("/municipio/{municipioId}")
     public ResponseEntity<List<Finca>> obtenerPorMunicipio(@PathVariable Long municipioId) {
-        return ResponseEntity.ok(fincaService.obtenerFincasPorMunicipio(municipioId));
+        return ResponseEntity.ok(fincaService.obtenerPorMunicipio(municipioId));
     }
 
     @GetMapping("/mis-fincas")
-    @PreAuthorize("hasAnyAuthority('CAMPESINO', 'ADMIN')")
-    public ResponseEntity<List<Finca>> obtenerMisFincas() {
-        return ResponseEntity.ok(fincaService.obtenerMisFincas());
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<Finca>> obtenerMisFincas(@AuthenticationPrincipal UserDetails userDetails) {
+        Usuario usuario = usuarioRepository.findByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        
+        // CORREGIDO - Usar getTipoUsuario() correcto
+        if (usuario.getTipoUsuario() == Usuario.TipoUsuario.ADMIN) {
+            return ResponseEntity.ok(fincaService.obtenerTodas());
+        }
+        
+        List<Finca> misFincas = fincaService.obtenerFincasPorCampesino(usuario.getId());
+        return ResponseEntity.ok(misFincas);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('CAMPESINO', 'ADMIN')")
-    public ResponseEntity<Finca> crear(@Valid @RequestBody Finca finca,
-                                        @RequestParam Long municipioId) {
-        Finca nuevaFinca = fincaService.crearFinca(finca, municipioId);
+    @PreAuthorize("hasRole('ADMIN') or hasRole('CAMPESINO')")
+    public ResponseEntity<Finca> crear(
+            @RequestParam Long municipioId,
+            @RequestBody Finca finca) {
+        Finca nuevaFinca = fincaService.crear(finca, municipioId);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevaFinca);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('CAMPESINO', 'ADMIN')")
-    public ResponseEntity<Finca> actualizar(@PathVariable Long id,
-                                             @Valid @RequestBody Finca finca,
-                                             @RequestParam(required = false) Long municipioId) {
-        return ResponseEntity.ok(fincaService.actualizarFinca(id, finca, municipioId));
+    @PreAuthorize("hasRole('ADMIN') or hasRole('CAMPESINO')")
+    public ResponseEntity<Finca> actualizar(
+            @PathVariable Long id,
+            @RequestParam Long municipioId,
+            @RequestBody Finca finca,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
+        Usuario usuario = usuarioRepository.findByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        
+        // CORREGIDO - Usar getTipoUsuario().name()
+        Finca fincaActualizada = fincaService.actualizar(
+            id, 
+            finca, 
+            municipioId, 
+            usuario.getId(), 
+            usuario.getTipoUsuario().name()
+        );
+        
+        return ResponseEntity.ok(fincaActualizada);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('CAMPESINO', 'ADMIN')")
-    public ResponseEntity<?> eliminar(@PathVariable Long id) {
-        fincaService.eliminarFinca(id);
-        return ResponseEntity.ok(Map.of("mensaje", "Finca eliminada exitosamente"));
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        fincaService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }
